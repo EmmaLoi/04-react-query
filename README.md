@@ -2,6 +2,10 @@
 
 A movie search application built with React and TypeScript using the TMDB API. This project extends the previous movie search application with TanStack Query and pagination.
 
+## Live Demo
+
+https://04-react-query-eight-blond.vercel.app/
+
 ## Features
 
 - Search movies by title
