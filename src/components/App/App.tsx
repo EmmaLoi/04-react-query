@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import ReactPaginateModule from 'react-paginate';
 import { Toaster, toast } from 'react-hot-toast';
@@ -21,20 +21,21 @@ export default function App() {
   const [page, setPage] = useState<number>(1);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
-  const { data, isLoading, isError, isFetching, isPlaceholderData } = useQuery({
-    queryKey: ['movies', query, page],
-    queryFn: async () => {
-      const response = await fetchMovies(query, page);
+  const { data, isLoading, isError, isFetching, isPlaceholderData, isSuccess } =
+    useQuery({
+      queryKey: ['movies', query, page],
+      queryFn: () => fetchMovies(query, page),
+      enabled: query !== '',
+      placeholderData: keepPreviousData,
+    });
 
-      if (response.results.length === 0) {
-        toast.error('No movies found for your request.');
-      }
-
-      return response;
-    },
-    enabled: query !== '',
-    placeholderData: keepPreviousData,
-  });
+  useEffect(() => {
+    if (isSuccess && !isPlaceholderData && data?.results.length === 0) {
+      toast.error('No movies found for your request.', {
+        id: 'no-movies-found',
+      });
+    }
+  }, [isSuccess, isPlaceholderData, data, query]);
 
   const movies = data?.results ?? [];
   const totalPages = data?.total_pages ?? 0;
